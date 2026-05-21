@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+
+{% block title %}Reports | IPL Tracker{% endblock %}
+
+{% block content %}
+<section class="page-heading">
+    <div>
+        <h1>Reports</h1>
+    </div>
+</section>
+
+<section class="grid">
+    <div class="panel">
+        <div class="panel-header">
+            <h2>Top Teams by Points</h2>
+        </div>
+        <div class="bar-list">
+            {% set max_points = top_teams[0].points if top_teams else 1 %}
+            {% for team in top_teams %}
+            <div class="bar-row">
+                <span>{{ team.team_name }}</span>
+                <div class="bar-track"><div class="bar-fill" style="width: {{ (team.points / max_points * 100) if max_points else 0 }}%"></div></div>
+                <strong>{{ team.points }}</strong>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endblock %}

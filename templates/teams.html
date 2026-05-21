@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+
+{% block title %}Teams | IPL Tracker{% endblock %}
+
+{% block content %}
+<section class="page-heading">
+    <div>
+        <p class="eyebrow">Team Master</p>
+        <h1>Teams</h1>
+    </div>
+</section>
+
+<section class="panel">
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Team</th>
+                    <th>City</th>
+                    <th>Captain</th>
+                    <th>Coach</th>
+                    <th>Owner</th>
+                    <th>M</th>
+                    <th>Pts</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for team in teams %}
+                <tr>
+                    <td>
+                        <a class="team-link" href="{{ url_for('team_detail', team_id=team.team_id) }}">
+                            {{ team.team_name }} <span>{{ team.short_name }}</span>
+                        </a>
+                    </td>
+                    <td>{{ team.home_city }}</td>
+                    <td>{{ team.captain }}</td>
+                    <td>{{ team.coach or "TBA" }}</td>
+                    <td>{{ team.owner_name }}</td>
+                    <td>{{ team.matches_played }}</td>
+                    <td>{{ team.points }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endblock %}

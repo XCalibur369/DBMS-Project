@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+
+{% block title %}{{ team.team_name }} | IPL Tracker{% endblock %}
+
+{% block content %}
+<section class="page-heading">
+    <div>
+        <p class="eyebrow">{{ team.short_name }}</p>
+        <h1>{{ team.team_name }}</h1>
+    </div>
+    <div class="stat-strip">
+        <span><strong>{{ team.points or 0 }}</strong> Points</span>
+        <span><strong>{{ team.wins or 0 }}</strong> Wins</span>
+        <span><strong>{{ team.net_run_rate or 0 }}</strong> NRR</span>
+    </div>
+</section>
+
+<section class="grid">
+    <div class="panel">
+        <div class="panel-header">
+            <h2>Matches</h2>
+        </div>
+        <div class="match-list">
+            {% for match in matches %}
+            <article class="match-row">
+                <div>
+                    <strong>{{ match.team1 }} vs {{ match.team2 }}</strong>
+                    <span>{{ match.match_date }} · {{ match.status }}</span>
+                </div>
+                <div class="score">
+                    {{ match.team1_runs }} - {{ match.team2_runs }}
+                    <small>{{ match.winner or "No result" }}</small>
+                </div>
+            </article>
+            {% else %}
+            <p class="empty">No matches found for this team.</p>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endblock %}

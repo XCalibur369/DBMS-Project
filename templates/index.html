@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard | IPL Tracker{% endblock %}
+
+{% block content %}
+<section class="page-heading">
+    <div>
+        <p class="eyebrow">Current Season</p>
+        <h1>IPL points table and match tracker</h1>
+    </div>
+    <a class="button primary" href="{{ url_for('new_match') }}">Record Match</a>
+</section>
+
+<section class="grid two">
+    <div class="panel">
+        <div class="panel-header">
+            <h2>Standings</h2>
+            <span class="muted">{{ standings|length }} teams</span>
+        </div>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Team</th>
+                        <th>M</th>
+                        <th>W</th>
+                        <th>L</th>
+                        <th>Pts</th>
+                        <th>NRR</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in standings %}
+                    <tr>
+                        <td><a href="{{ url_for('team_detail', team_id=row.team_id) }}">{{ row.short_name }}</a></td>
+                        <td>{{ row.matches_played or 0 }}</td>
+                        <td>{{ row.wins or 0 }}</td>
+                        <td>{{ row.losses or 0 }}</td>
+                        <td><strong>{{ row.points or 0 }}</strong></td>
+                        <td>{{ row.net_run_rate or 0 }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="panel">
+        <div class="panel-header">
+            <h2>Recent Matches</h2>
+            <a href="{{ url_for('new_match') }}">Add</a>
+        </div>
+        <div class="match-list">
+            {% for match in recent_matches %}
+            <article class="match-row">
+                <div>
+                    <strong>{{ match.team1 }} vs {{ match.team2 }}</strong>
+                    <span>{{ match.match_date }} · {{ match.venue_name or "Venue TBA" }}</span>
+                </div>
+                <div class="score">
+                    {{ match.team1_runs }}/{{ match.team1_wickets if match.team1_wickets is defined else "" }}
+                    -
+                    {{ match.team2_runs }}/{{ match.team2_wickets if match.team2_wickets is defined else "" }}
+                    <small>{{ match.winner or match.status }}</small>
+                </div>
+            </article>
+            {% else %}
+            <p class="empty">No matches recorded yet.</p>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endblock %}

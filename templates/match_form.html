@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+
+{% block title %}Add Match | IPL Tracker{% endblock %}
+
+{% block content %}
+<section class="page-heading">
+    <div>
+        <p class="eyebrow">Match Transaction</p>
+        <h1>Record match result</h1>
+    </div>
+</section>
+
+<form class="panel form-grid" method="post">
+    <label>
+        Season
+        <input type="number" name="season_year" value="2026" required>
+    </label>
+    <label>
+        Match Date
+        <input type="date" name="match_date" required>
+    </label>
+    <label>
+        Venue
+        <select name="venue_id" required>
+            {% for venue in venues %}
+            <option value="{{ venue.venue_id }}">{{ venue.venue_name }} · {{ venue.city }}</option>
+            {% endfor %}
+        </select>
+    </label>
+    <label>
+        Status
+        <select name="status" required>
+            <option value="completed">Completed</option>
+            <option value="scheduled">Scheduled</option>
+            <option value="live">Live</option>
+            <option value="abandoned">Abandoned</option>
+        </select>
+    </label>
+    <label>
+        Team 1
+        <select name="team1_id" required>
+            {% for team in teams %}
+            <option value="{{ team.team_id }}">{{ team.team_name }}</option>
+            {% endfor %}
+        </select>
+    </label>
+    <label>
+        Team 2
+        <select name="team2_id" required>
+            {% for team in teams %}
+            <option value="{{ team.team_id }}">{{ team.team_name }}</option>
+            {% endfor %}
+        </select>
+    </label>
+    <label>
+        Team 1 Runs
+        <input type="number" name="team1_runs" min="0" value="0" required>
+    </label>
+    <label>
+        Team 1 Wickets
+        <input type="number" name="team1_wickets" min="0" max="10" value="0" required>
+    </label>
+    <label>
+        Team 2 Runs
+        <input type="number" name="team2_runs" min="0" value="0" required>
+    </label>
+    <label>
+        Team 2 Wickets
+        <input type="number" name="team2_wickets" min="0" max="10" value="0" required>
+    </label>
+    <label>
+        Winner
+        <select name="winner_team_id">
+            <option value="">No result / TBA</option>
+            {% for team in teams %}
+            <option value="{{ team.team_id }}">{{ team.team_name }}</option>
+            {% endfor %}
+        </select>
+    </label>
+    <div class="form-actions">
+        <button class="button primary" type="submit">Save Match</button>
+        <a class="button" href="{{ url_for('index') }}">Cancel</a>
+    </div>
+</form>
+{% endblock %}

@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+
+{% block title %}Alerts | IPL Tracker{% endblock %}
+
+{% block content %}
+<section class="page-heading">
+    <div>
+        <p class="eyebrow">Low Threshold</p>
+        <h1>Teams below playoff pace</h1>
+    </div>
+</section>
+
+<section class="panel danger-panel">
+    <div class="panel-header">
+        <h2>Threshold Dashboard</h2>
+        <span class="muted">Points below target after 8+ matches</span>
+    </div>
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Team</th>
+                    <th>M</th>
+                    <th>Points</th>
+                    <th>Threshold</th>
+                    <th>NRR</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for team in low_teams %}
+                <tr class="danger-row">
+                    <td>{{ team.team_name }}</td>
+                    <td>{{ team.matches_played }}</td>
+                    <td>{{ team.points }}</td>
+                    <td>{{ team.playoff_threshold }}</td>
+                    <td>{{ team.net_run_rate }}</td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="5" class="empty">No teams are currently below the alert threshold.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<section class="panel">
+    <div class="panel-header">
+        <h2>Trigger Log</h2>
+    </div>
+    <div class="alert-list">
+        {% for alert in alerts %}
+        <article class="alert-item {{ alert.severity }}">
+            <strong>{{ alert.team_name or "System" }}</strong>
+            <span>{{ alert.message }}</span>
+            <small>{{ alert.created_at }}</small>
+        </article>
+        {% else %}
+        <p class="empty">No trigger alerts have been recorded yet.</p>
+        {% endfor %}
+    </div>
+</section>
+{% endblock %}
