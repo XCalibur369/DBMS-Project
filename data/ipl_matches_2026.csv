@@ -1,0 +1,67 @@
+match_num,team1,team2,team1_runs,team1_wickets,team2_runs,team2_wickets,venue
+66,GT,CSK,229,4,140,10,Narendra Modi Stadium
+65,KKR,MI,148,6,147,8,Eden Gardens
+64,RR,LSG,225,3,220,5,Sawai Mansingh Stadium
+63,CSK,SRH,180,7,181,5,M. A. Chidambaram Stadium
+62,DC,RR,197,5,193,8,Arun Jaitley Stadium
+61,PBKS,RCB,199,8,222,4,Punjab Cricket Association Stadium
+60,KKR,GT,247,2,218,4,Eden Gardens
+59,LSG,CSK,188,3,187,5,Bharat Ratna Shri Atal Bihari Vajpayee Ekana Cricket Stadium
+58,PBKS,MI,200,8,205,4,Punjab Cricket Association Stadium
+57,RCB,KKR,194,4,192,4,M. Chinnaswamy Stadium
+56,GT,SRH,168,5,86,10,Narendra Modi Stadium
+55,PBKS,DC,210,5,216,7,Punjab Cricket Association Stadium
+54,RCB,MI,167,8,166,7,M. Chinnaswamy Stadium
+53,CSK,LSG,208,5,203,8,M. A. Chidambaram Stadium
+52,RR,GT,152,10,229,4,Sawai Mansingh Stadium
+51,DC,KKR,142,8,147,2,Arun Jaitley Stadium
+50,LSG,RCB,209,3,203,6,Bharat Ratna Shri Atal Bihari Vajpayee Ekana Cricket Stadium
+49,SRH,PBKS,235,4,202,7,Rajiv Gandhi International Stadium
+48,DC,CSK,155,7,159,2,Arun Jaitley Stadium
+47,MI,LSG,229,4,228,5,Wankhede Stadium
+46,GT,PBKS,167,6,163,9,Narendra Modi Stadium
+45,SRH,KKR,165,10,169,3,Rajiv Gandhi International Stadium
+44,CSK,MI,160,2,159,7,M. A. Chidambaram Stadium
+43,RR,DC,225,6,226,3,Sawai Mansingh Stadium
+42,GT,RCB,158,6,155,10,Narendra Modi Stadium
+41,MI,SRH,243,5,249,4,Wankhede Stadium
+40,PBKS,RR,222,4,228,4,Punjab Cricket Association Stadium
+39,DC,RCB,75,10,77,1,Arun Jaitley Stadium
+38,LSG,KKR,155,8,155,7,Bharat Ratna Shri Atal Bihari Vajpayee Ekana Cricket Stadium
+37,CSK,GT,158,7,162,2,M. A. Chidambaram Stadium
+36,RR,SRH,228,6,229,5,Sawai Mansingh Stadium
+35,DC,PBKS,264,2,265,4,Arun Jaitley Stadium
+34,RCB,GT,206,5,205,3,M. Chinnaswamy Stadium
+33,MI,CSK,104,10,207,6,Wankhede Stadium
+32,LSG,RR,119,10,159,6,Bharat Ratna Shri Atal Bihari Vajpayee Ekana Cricket Stadium
+31,SRH,DC,242,2,195,9,Rajiv Gandhi International Stadium
+30,GT,MI,100,10,199,5,Narendra Modi Stadium
+29,PBKS,LSG,254,7,200,5,Punjab Cricket Association Stadium
+28,KKR,RR,161,6,155,9,Eden Gardens
+27,SRH,CSK,194,9,184,8,Rajiv Gandhi International Stadium
+26,RCB,DC,175,8,179,4,M. Chinnaswamy Stadium
+25,GT,KKR,181,5,180,10,Narendra Modi Stadium
+24,MI,PBKS,195,6,198,3,Wankhede Stadium
+23,RCB,LSG,149,5,146,10,M. Chinnaswamy Stadium
+22,CSK,KKR,192,5,160,7,M. A. Chidambaram Stadium
+21,SRH,RR,216,6,159,10,Rajiv Gandhi International Stadium
+20,MI,RCB,222,5,240,4,Wankhede Stadium
+19,LSG,GT,164,8,165,3,Bharat Ratna Shri Atal Bihari Vajpayee Ekana Cricket Stadium
+18,CSK,DC,212,2,189,10,M. A. Chidambaram Stadium
+17,PBKS,SRH,223,4,219,6,Punjab Cricket Association Stadium
+16,RR,RCB,202,4,201,8,Sawai Mansingh Stadium
+15,KKR,LSG,181,4,182,7,Eden Gardens
+14,DC,GT,209,8,210,4,Arun Jaitley Stadium
+13,RR,MI,150,3,123,9,Sawai Mansingh Stadium
+12,KKR,PBKS,25,2,0,0,Eden Gardens
+11,RCB,CSK,250,3,207,10,M. Chinnaswamy Stadium
+10,SRH,LSG,156,9,160,5,Rajiv Gandhi International Stadium
+9,GT,RR,204,8,210,6,Narendra Modi Stadium
+8,DC,MI,164,4,162,6,Arun Jaitley Stadium
+7,CSK,PBKS,209,5,210,5,M. A. Chidambaram Stadium
+6,KKR,SRH,161,10,226,8,Eden Gardens
+5,LSG,DC,141,10,145,4,Bharat Ratna Shri Atal Bihari Vajpayee Ekana Cricket Stadium
+4,PBKS,GT,165,7,162,6,Punjab Cricket Association Stadium
+3,RR,CSK,128,2,127,10,Sawai Mansingh Stadium
+2,MI,KKR,224,4,220,4,Wankhede Stadium
+1,RCB,SRH,203,4,201,9,M. Chinnaswamy Stadium

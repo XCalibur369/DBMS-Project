@@ -1,8 +1,10 @@
 import logging
 import os
+import time
 from datetime import date, datetime
 
 import requests
+from bs4 import BeautifulSoup
 from apscheduler.schedulers.background import BackgroundScheduler
 from flask import Flask, flash, redirect, render_template, request, Response, url_for
 from psycopg2.extras import DictCursor
@@ -15,39 +17,17 @@ app.secret_key = "ipl-tracker-dev-secret"
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
 
-# ── ESPN Cricinfo sync ─────────────────────────────────────────────────────────
-
-_CRICINFO_URL = "https://hs-consumer-api.espncricinfo.com/v1/pages/series/matches"
-
-
-def sync_cricinfo():
-    """Fetch completed IPL matches from ESPN Cricinfo and upsert into the DB."""
-    series_id = os.getenv("CRICINFO_SERIES_ID")
-    if not series_id:
-        logging.warning("CRICINFO_SERIES_ID not set; skipping sync")
-        return
-
-    try:
-        resp = requests.get(
-            _CRICINFO_URL,
-            params={"lang": "en", "seriesId": series_id, "type": "Results"},
-            headers={"User-Agent": "Mozilla/5.0"},
-            timeout=15,
-        )
-        resp.raise_for_status()
-        raw_matches = resp.json().get("content", {}).get("matches", [])
-    except Exception as exc:
-        logging.error("Cricinfo fetch failed: %s", exc)
-        return
-
+def sync_ipl_matches():
+    logging.info("Starting IPL website scraping sync...")
+    
     conn = get_conn()
     try:
         with conn.cursor(cursor_factory=DictCursor) as cur:
-            cur.execute("SELECT team_id, short_name FROM teams")
+            cur.execute("SELECT team_id, short_name, team_name FROM teams")
             teams_by_short = {r["short_name"]: r["team_id"] for r in cur.fetchall()}
 
-            cur.execute("SELECT venue_id, city FROM venues")
-            venues_by_city = {r["city"].lower(): r["venue_id"] for r in cur.fetchall()}
+            cur.execute("SELECT venue_id, city, venue_name FROM venues")
+            venues_by_name = {r["venue_name"].lower(): r["venue_id"] for r in cur.fetchall()}
 
             cur.execute("SELECT season_year FROM seasons ORDER BY season_year DESC LIMIT 1")
             row = cur.fetchone()
@@ -56,96 +36,137 @@ def sync_cricinfo():
                 return
             current_season = row["season_year"]
 
+        import re
+        
+        url = "https://www.iplt20.com/matches/results"
+        headers = {
+            "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36",
+        }
+        
+        logging.info(f"Fetching {url}...")
+        resp = requests.get(url, headers=headers, timeout=15)
+        resp.raise_for_status()
+        
+        soup = BeautifulSoup(resp.content, 'html.parser')
+        full_text = soup.get_text()
+        
+        match_pattern = r'MATCH\s+(\d+)\s+.*?([A-Z]{2,4})\s+(\d+)(?:/(\d+))?\s+\([\d.]+\s+OV\s*\)\s+([A-Z]{2,4})\s+(\d+)(?:/(\d+))?'
+        matches = re.findall(match_pattern, full_text, re.DOTALL)
+        
+        if not matches:
+            logging.warning("No IPL 2026 matches found on page")
+            logging.info(f"Page text sample: {full_text[:500]}")
+            return
+        
+        logging.info(f"Found {len(matches)} IPL 2026 matches")
+        
         synced = 0
+        
         with conn.cursor() as cur:
-            for m in raw_matches:
-                info = m.get("matchInfo", {})
-                score = m.get("matchScore", {})
-
-                cricinfo_id = info.get("matchId")
-                if not cricinfo_id or info.get("state") != "FINISHED":
-                    continue
-
-                t1_id = teams_by_short.get((info.get("team1") or {}).get("shortName", ""))
-                t2_id = teams_by_short.get((info.get("team2") or {}).get("shortName", ""))
-                if not t1_id or not t2_id:
-                    continue
-
-                raw_date = info.get("matchDate", "")
+            for match_data in matches:
                 try:
-                    match_date = datetime.strptime(raw_date, "%Y%m%d").date()
-                except ValueError:
-                    try:
-                        match_date = date.fromisoformat(raw_date[:10])
-                    except Exception:
+                    match_num, team1_short, t1_runs, t1_wickets_str, team2_short, t2_runs, t2_wickets_str = match_data
+                    
+                    t1_wickets = int(t1_wickets_str) if t1_wickets_str else 10
+                    t2_wickets = int(t2_wickets_str) if t2_wickets_str else 10
+                    
+                    t1_id = teams_by_short.get(team1_short)
+                    t2_id = teams_by_short.get(team2_short)
+                    
+                    if not t1_id or not t2_id:
+                        logging.warning(f"Teams not in DB: {team1_short} vs {team2_short}")
                         continue
-
-                city = ((info.get("venue") or {}).get("city") or "").lower().split(",")[0].strip()
-                venue_id = venues_by_city.get(city)
-
-                t1s = ((score.get("team1Score") or {}).get("inngs1")) or {}
-                t2s = ((score.get("team2Score") or {}).get("inngs1")) or {}
-
-                status_str = info.get("status", "")
-                winner_id = next(
-                    (tid for short, tid in teams_by_short.items() if short in status_str and "won" in status_str),
-                    None,
-                )
-
-                cur.execute(
-                    """
-                    INSERT INTO matches
-                        (season_year, match_date, venue_id,
-                         team1_id, team2_id,
-                         team1_runs, team1_wickets,
-                         team2_runs, team2_wickets,
-                         winner_team_id, status, cricinfo_match_id)
-                    VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, 'completed', %s)
-                    ON CONFLICT (cricinfo_match_id) DO UPDATE SET
-                        team1_runs     = EXCLUDED.team1_runs,
-                        team1_wickets  = EXCLUDED.team1_wickets,
-                        team2_runs     = EXCLUDED.team2_runs,
-                        team2_wickets  = EXCLUDED.team2_wickets,
-                        winner_team_id = EXCLUDED.winner_team_id
-                    """,
-                    (
-                        current_season, match_date, venue_id,
-                        t1_id, t2_id,
-                        t1s.get("runs", 0) or 0,
-                        min(t1s.get("wickets", 0) or 0, 10),
-                        t2s.get("runs", 0) or 0,
-                        min(t2s.get("wickets", 0) or 0, 10),
-                        winner_id, cricinfo_id,
-                    ),
-                )
-                synced += cur.rowcount
-
+                    
+                    t1_score = int(t1_runs)
+                    t2_score = int(t2_runs)
+                    
+                    if t1_score > t2_score:
+                        winner_id = t1_id
+                    elif t2_score > t1_score:
+                        winner_id = t2_id
+                    else:
+                        winner_id = None
+                    
+                    venue_id = None
+                    for venue_name, vid in venues_by_name.items():
+                        if venue_name in full_text.lower():
+                            venue_id = vid
+                            break
+                    
+                    match_date = date.today()
+                    
+                    match_id = int(match_num) + 2000
+                    
+                    cur.execute(
+                        """
+                        INSERT INTO matches
+                            (season_year, match_date, venue_id,
+                             team1_id, team2_id,
+                             team1_runs, team1_wickets,
+                             team2_runs, team2_wickets,
+                             winner_team_id, status, cricinfo_match_id)
+                        VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, 'completed', %s)
+                        ON CONFLICT (cricinfo_match_id) DO UPDATE SET
+                            team1_runs     = EXCLUDED.team1_runs,
+                            team1_wickets  = EXCLUDED.team1_wickets,
+                            team2_runs     = EXCLUDED.team2_runs,
+                            team2_wickets  = EXCLUDED.team2_wickets,
+                            winner_team_id = EXCLUDED.winner_team_id
+                        """,
+                        (
+                            current_season, match_date, venue_id,
+                            t1_id, t2_id,
+                            t1_score, t1_wickets,
+                            t2_score, t2_wickets,
+                            winner_id, match_id,
+                        ),
+                    )
+                    synced += cur.rowcount
+                    logging.info(f"✅ Match {match_num}: {team1_short} {t1_score}/{t1_wickets} vs {team2_short} {t2_score}/{t2_wickets}")
+                    
+                except Exception as e:
+                    logging.error(f"Error processing match: {e}")
+                    continue
+        
         conn.commit()
-        logging.info("Cricinfo sync: %d match(es) upserted", synced)
+        logging.info(f"✅ IPL sync: {synced} match(es) upserted")
+        
     except Exception as exc:
         conn.rollback()
-        logging.error("Cricinfo upsert failed: %s", exc)
+        logging.error(f"IPL scraping failed: {exc}")
     finally:
         conn.close()
 
 
-# ── Daily scheduler (6 AM IST) ────────────────────────────────────────────────
-# Start in production or in the Werkzeug reloader child; skip the reloader parent.
+def parse_score(score_text):
+    try:
+        if '/' in score_text:
+            parts = score_text.split('/')
+            runs = int(parts[0].strip())
+            wickets = int(parts[1].strip())
+            return runs, min(wickets, 10)
+        else:
+            runs = int(score_text.strip())
+            return runs, 10
+    except:
+        return 0, 0
+
+
+def sync_cricinfo():
+    sync_ipl_matches()
+
 
 _is_werkzeug_child = os.environ.get("WERKZEUG_RUN_MAIN") == "true"
 _is_production = os.environ.get("FLASK_DEBUG", "0") != "1"
 
 if _is_werkzeug_child or _is_production:
     _scheduler = BackgroundScheduler(timezone="Asia/Kolkata")
-    _scheduler.add_job(sync_cricinfo, "cron", hour=6, minute=0, id="cricinfo_daily")
+    _scheduler.add_job(sync_ipl_matches, "cron", hour=6, minute=0, id="cricbuzz_daily")
     _scheduler.start()
 
 
-# ── DB init CLI command ────────────────────────────────────────────────────────
-
 @app.cli.command("init-db")
 def init_db():
-    """Drop and recreate all tables, then load seed data."""
     import click
     base = os.path.dirname(os.path.abspath(__file__))
     conn = get_conn()
@@ -156,16 +177,20 @@ def init_db():
                 path = os.path.join(base, "sql", fname)
                 click.echo(f"  Running {fname} ...")
                 with open(path) as f:
-                    cur.execute(f.read())
+                    sql_content = f.read().strip()
+                    sql_lines = [line for line in sql_content.split('\n') if line.strip() and not line.strip().startswith('--')]
+                    
+                    if sql_lines:
+                        cur.execute(sql_content)
+                    else:
+                        click.echo(f"  Skipped {fname} (empty or comments only)")
         click.echo("Database initialized.")
+        click.echo("\nNext step: python load_data.py")
     except Exception as exc:
         click.echo(f"Error: {exc}", err=True)
         raise
     finally:
         conn.close()
-
-
-# ── Helpers ───────────────────────────────────────────────────────────────────
 
 
 def fetch_all(query, params=None):
@@ -180,9 +205,6 @@ def fetch_one(query, params=None):
         with conn.cursor(cursor_factory=DictCursor) as cur:
             cur.execute(query, params or ())
             return cur.fetchone()
-
-
-# ── Routes ────────────────────────────────────────────────────────────────────
 
 
 @app.route("/")
@@ -393,7 +415,7 @@ def export_standings():
     rows = fetch_all(
         """
         SELECT team_name, short_name, matches_played, wins, losses, no_result,
-               points, net_run_rate, playoff_threshold
+               points, net_run_rate
         FROM team_standings_view
         ORDER BY points DESC, net_run_rate DESC
         """
@@ -413,7 +435,6 @@ def export_standings():
             "no_result",
             "points",
             "net_run_rate",
-            "playoff_threshold",
         ]
     )
     for row in rows:

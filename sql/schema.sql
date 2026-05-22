@@ -10,10 +10,7 @@ DROP TABLE IF EXISTS seasons CASCADE;
 
 CREATE TABLE seasons (
     season_year INT PRIMARY KEY,
-    title VARCHAR(80) NOT NULL UNIQUE,
-    start_date DATE NOT NULL,
-    end_date DATE NOT NULL,
-    CHECK (end_date >= start_date)
+    title VARCHAR(80) NOT NULL UNIQUE
 );
 
 CREATE TABLE owners (

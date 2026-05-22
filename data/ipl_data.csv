@@ -1,0 +1,11 @@
+team_name,short_name,home_city,captain,coach,owner_name,owner_contact,owner_email,venue_name,venue_city,venue_capacity,season_year,season_title
+Mumbai Indians,MI,Mumbai,Hardik Pandya,Mark Boucher,Reliance Industries,02235555000,mi@example.com,Wankhede Stadium,Mumbai,33108,2026,IPL 2026
+Chennai Super Kings,CSK,Chennai,Ruturaj Gaikwad,Stephen Fleming,India Cements Group,04428520000,csk@example.com,M. A. Chidambaram Stadium,Chennai,50000,2026,IPL 2026
+Royal Challengers Bengaluru,RCB,Bengaluru,Rajat Patidar,Andy Flower,Royal Challengers Sports,08041115000,rcb@example.com,M. Chinnaswamy Stadium,Bengaluru,40000,2026,IPL 2026
+Kolkata Knight Riders,KKR,Kolkata,Shreyas Iyer,Chandrakant Pandit,Knight Riders Sports,03322480000,kkr@example.com,Eden Gardens,Kolkata,68000,2026,IPL 2026
+Delhi Capitals,DC,Delhi,Axar Patel,Hemang Badani,GMR Group,01142532600,dc@example.com,Arun Jaitley Stadium,Delhi,41842,2026,IPL 2026
+Sunrisers Hyderabad,SRH,Hyderabad,Pat Cummins,Daniel Vettori,Sun TV Network,04444676767,srh@example.com,Rajiv Gandhi International Stadium,Hyderabad,55000,2026,IPL 2026
+Punjab Kings,PBKS,Chandigarh,Shikhar Dhawan,Ricky Ponting,Preity Zinta,09876543210,pbks@example.com,Punjab Cricket Association Stadium,Chandigarh,26000,2026,IPL 2026
+Rajasthan Royals,RR,Jaipur,Riyan Parag,Rahul Dravid,Manoj Badale,09876543211,rr@example.com,Sawai Mansingh Stadium,Jaipur,30000,2026,IPL 2026
+Gujarat Titans,GT,Ahmedabad,Shubman Gill,Ashish Nehra,CVC Capital Partners,09876543212,gt@example.com,Narendra Modi Stadium,Ahmedabad,132000,2026,IPL 2026
+Lucknow Super Giants,LSG,Lucknow,KL Rahul,Justin Langer,RPSG Group,09876543213,lsg@example.com,Bharat Ratna Shri Atal Bihari Vajpayee Ekana Cricket Stadium,Lucknow,50000,2026,IPL 2026
